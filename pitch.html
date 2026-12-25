@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reproducible Pitch — Car Fuel Efficiency (MPG) Predictor</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+    .deck { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px; }
+    .slide { display: none; width: 100%; max-width: 980px; min-height: 560px; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 48px 56px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); position: relative; }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    .slide.title-slide { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; text-align: left; }
+    .slide.title-slide h1 { font-size: 2.6rem; margin: 0 0 14px; }
+    .slide.title-slide p { font-size: 1.2rem; opacity: 0.92; margin: 6px 0; }
+    h2 { margin: 0 0 20px; font-size: 1.9rem; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    ul { font-size: 1.1rem; line-height: 1.75; color: #334155; padding-left: 22px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 18px 20px; border-radius: 10px; font-size: 0.9rem; line-height: 1.55; overflow-x: auto; }
+    .nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: rgba(15,23,42,0.88); padding: 8px 18px; border-radius: 999px; border: 1px solid #334155; }
+    .nav button { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    .nav button:disabled { opacity: 0.4; cursor: default; }
+    .nav span { font-size: 0.9rem; color: #cbd5e1; min-width: 72px; text-align: center; }
+    a { color: #2563eb; font-weight: 600; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <section class="slide title-slide active">
+      <div class="badge">Developing Data Products • Course Project Reproducible Pitch</div>
+      <h1>Car Fuel Efficiency (MPG) Predictor</h1>
+      <p>Interactive Shiny Application &amp; Multiple Linear Regression Analysis</p>
+      <p style="margin-top:28px;font-size:1rem;opacity:0.85;">Author: Shifat Ali &nbsp;|&nbsp; Date: December 25, 2026</p>
+    </section>
+
+    <section class="slide">
+      <h2>1. Overview &amp; Motivation</h2>
+      <ul>
+        <li>Choosing a fuel-efficient vehicle requires balancing <strong>weight</strong>, <strong>horsepower</strong>, <strong>cylinders</strong>, and <strong>transmission type</strong>.</li>
+        <li>Our Shiny application provides an <strong>instant, interactive MPG predictor</strong> trained on the classic <code>mtcars</code> dataset (32 automobiles).</li>
+        <li>Users adjust sliders and selectors in real time and immediately see:
+          <ul>
+            <li>Predicted <strong>Miles Per Gallon (MPG)</strong> with a <strong>95% confidence interval</strong></li>
+            <li>Highlighted position on an interactive <strong>Plotly scatter plot</strong></li>
+            <li>Full <strong>Model Summary</strong>, <strong>Data Explorer</strong>, and built-in <strong>Documentation</strong></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>2. Reproducible R Regression Model</h2>
+      <pre>fit &lt;- lm(mpg ~ wt + hp + factor(cyl) + factor(am), data = mtcars)
+round(summary(fit)$r.squared, 4)
+# [1] 0.8659
+
+round(coef(fit), 3)
+#  (Intercept)           wt           hp factor(cyl)6 factor(cyl)8  factor(am)1 
+#       33.708       -2.497       -0.032       -3.031       -2.164        1.809</pre>
+      <ul>
+        <li><strong>R-squared = 86.59%</strong> of MPG variance explained (p = 1.51e-10).</li>
+        <li><strong>Weight (<code>wt</code>)</strong> is the strongest negative predictor (~-2.50 MPG per 1,000 lbs).</li>
+        <li><strong>Manual transmission (<code>am = 1</code>)</strong> adds ~+1.81 MPG holding other factors constant.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>3. Interactive Visualization (<code>mtcars</code>)</h2>
+      <div id="pitchPlot" style="width:100%;height:390px;"></div>
+    </section>
+
+    <section class="slide">
+      <h2>4. Try the Live App &amp; Source Code</h2>
+      <ul>
+        <li><strong>Live Interactive Shiny App:</strong> <a href="https://ayush8709.github.io/shiny-mpg-predictor/" target="_blank">https://ayush8709.github.io/shiny-mpg-predictor/</a></li>
+        <li><strong>Reproducible Pitch Slides:</strong> <a href="https://ayush8709.github.io/shiny-mpg-predictor/pitch.html" target="_blank">https://ayush8709.github.io/shiny-mpg-predictor/pitch.html</a></li>
+        <li><strong>GitHub Repository (<code>ui.R</code>, <code>server.R</code>, <code>pitch.Rmd</code>):</strong> <a href="https://github.com/Ayush8709/shiny-mpg-predictor" target="_blank">https://github.com/Ayush8709/shiny-mpg-predictor</a></li>
+      </ul>
+      <p style="margin-top:24px;color:#475569;font-size:1.05rem;">Use ← / → arrow keys or the buttons below to navigate slides. Thank you for reviewing!</p>
+    </section>
+  </div>
+
+  <div class="nav">
+    <button id="prevBtn">← Prev</button>
+    <span id="counter">1 / 5</span>
+    <button id="nextBtn">Next →</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+    let plotRendered = false;
+
+    function renderPlot() {
+      if (plotRendered) return;
+      plotRendered = true;
+      const mtcars = [
+        ["Mazda RX4",21.0,6,110,2.620],["Mazda RX4 Wag",21.0,6,110,2.875],["Datsun 710",22.8,4,93,2.320],
+        ["Hornet 4 Drive",21.4,6,110,3.215],["Hornet Sportabout",18.7,8,175,3.440],["Valiant",18.1,6,105,3.460],
+        ["Duster 360",14.3,8,245,3.570],["Merc 240D",24.4,4,62,3.190],["Merc 230",22.8,4,95,3.150],
+        ["Merc 280",19.2,6,123,3.440],["Merc 280C",17.8,6,123,3.440],["Merc 450SE",16.4,8,180,4.070],
+        ["Merc 450SL",17.3,8,180,3.730],["Merc 450SLC",15.2,8,180,3.780],["Cadillac Fleetwood",10.4,8,205,5.250],
+        ["Lincoln Continental",10.4,8,215,5.424],["Chrysler Imperial",14.7,8,230,5.345],["Fiat 128",32.4,4,66,2.200],
+        ["Honda Civic",30.4,4,52,1.615],["Toyota Corolla",33.9,4,65,1.835],["Toyota Corona",21.5,4,97,2.465],
+        ["Dodge Challenger",15.5,8,150,3.520],["AMC Javelin",15.2,8,150,3.435],["Camaro Z28",13.3,8,245,3.840],
+        ["Pontiac Firebird",19.2,8,175,3.845],["Fiat X1-9",27.3,4,66,1.935],["Porsche 914-2",26.0,4,91,2.140],
+        ["Lotus Europa",30.4,4,113,1.513],["Ford Pantera L",15.8,8,264,3.170],["Ferrari Dino",19.7,6,175,2.770],
+        ["Maserati Bora",15.0,8,335,3.570],["Volvo 142E",21.4,4,109,2.780]
+      ];
+      const colors = { 4: "#2563eb", 6: "#10b981", 8: "#f59e0b" };
+      const traces = [4, 6, 8].map(c => {
+        const rows = mtcars.filter(r => r[2] === c);
+        return {
+          x: rows.map(r => r[4]),
+          y: rows.map(r => r[1]),
+          text: rows.map(r => `${r[0]}<br>MPG: ${r[1]}<br>HP: ${r[3]}`),
+          mode: "markers",
+          type: "scatter",
+          name: `${c} Cylinders`,
+          marker: { size: rows.map(r => Math.max(8, r[3] / 12)), color: colors[c], opacity: 0.85 },
+          hovertemplate: "%{text}<extra></extra>"
+        };
+      });
+      Plotly.newPlot("pitchPlot", traces, {
+        title: "Weight vs. Fuel Efficiency by Cylinder Count (size = HP)",
+        xaxis: { title: "Weight (1000 lbs)" },
+        yaxis: { title: "Miles Per Gallon (MPG)" },
+        margin: { t: 45, r: 20, b: 50, l: 55 }
+      }, { responsive: true });
+    }
+
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.getElementById("counter").textContent = `${idx + 1} / ${slides.length}`;
+      document.getElementById("prevBtn").disabled = idx === 0;
+      document.getElementById("nextBtn").disabled = idx === slides.length - 1;
+      if (idx === 3) renderPlot();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => show(idx - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => show(idx + 1));
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === " ") show(idx + 1);
+      if (e.key === "ArrowLeft") show(idx - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>

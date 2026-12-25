@@ -1,0 +1,54 @@
+---
+title: "Car Fuel Efficiency (MPG) Predictor"
+subtitle: "Developing Data Products — Course Project Reproducible Pitch"
+author: "Shifat Ali"
+date: "December 25, 2026"
+output: ioslides_presentation
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(plotly)
+data(mtcars)
+fit <- lm(mpg ~ wt + hp + factor(cyl) + factor(am), data = mtcars)
+```
+
+## Overview & Motivation
+
+- Choosing a fuel-efficient vehicle requires balancing **weight**, **horsepower**, **cylinders**, and **transmission type**.
+- Our Shiny application provides an **instant, interactive MPG predictor** trained on the classic `mtcars` dataset (32 automobiles).
+- Users adjust sliders and selectors in real time and immediately see:
+  - Predicted **Miles Per Gallon (MPG)** with a **95% confidence interval**
+  - Highlighted position on an interactive **Plotly scatter plot**
+  - Full **Model Summary**, **Data Explorer**, and **Documentation**
+
+## Regression Model (Reproducible R Code)
+
+```{r echo=TRUE}
+fit <- lm(mpg ~ wt + hp + factor(cyl) + factor(am), data = mtcars)
+round(summary(fit)$r.squared, 4)
+round(coef(fit), 3)
+```
+
+- **R-squared**: ~86.6% of MPG variance explained.
+- **Weight (`wt`)** is the strongest negative predictor (~-2.50 MPG per 1,000 lbs).
+- **Manual transmission (`am = 1`)** adds ~+1.81 MPG holding other factors constant.
+
+## Interactive Visualization (mtcars)
+
+```{r}
+plot_ly(mtcars, x = ~wt, y = ~mpg, color = ~factor(cyl),
+        size = ~hp, type = "scatter", mode = "markers",
+        text = ~paste(rownames(mtcars), "<br>MPG:", mpg, "<br>HP:", hp)) %>%
+  layout(title = "Weight vs. Fuel Efficiency by Cylinder Count",
+         xaxis = list(title = "Weight (1000 lbs)"),
+         yaxis = list(title = "Miles Per Gallon (MPG)"))
+```
+
+## Try the Live Application & Source Code
+
+- **Live Interactive App:** https://ayush8709.github.io/shiny-mpg-predictor/
+- **Reproducible Pitch Slides:** https://ayush8709.github.io/shiny-mpg-predictor/pitch.html
+- **GitHub Repository (`ui.R`, `server.R`, `pitch.Rmd`):** https://github.com/Ayush8709/shiny-mpg-predictor
+
+Thank you for reviewing this Course Project!

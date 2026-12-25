@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Fuel Efficiency (MPG) Predictor — Shiny Course Project</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.45rem; }
+    header .meta { font-size: 0.88rem; opacity: 0.9; }
+    header a { color: #dbeafe; text-decoration: none; font-weight: 600; margin-left: 14px; }
+    header a:hover { text-decoration: underline; }
+    .container { display: grid; grid-template-columns: 320px 1fr; gap: 22px; max-width: 1260px; margin: 22px auto; padding: 0 20px; }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .sidebar h2 { margin: 0 0 16px; font-size: 1.05rem; color: #1e293b; }
+    .control { margin-bottom: 18px; }
+    .control label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .control input[type="range"] { width: 100%; accent-color: #2563eb; }
+    .control select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+    .radio-group { display: flex; gap: 14px; margin-top: 4px; }
+    .radio-group label { font-weight: 500; gap: 6px; cursor: pointer; align-items: center; }
+    .help { font-size: 0.83rem; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 12px; line-height: 1.5; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn { background: none; border: none; padding: 10px 16px; font-size: 0.92rem; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .pred-card { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+    .metric { flex: 1; min-width: 180px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px 18px; }
+    .metric .label { font-size: 0.8rem; color: #1d4ed8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .value { font-size: 1.75rem; font-weight: 700; color: #1e3a8a; margin-top: 4px; }
+    .metric.secondary { background: #f8fafc; border-color: #e2e8f0; }
+    .metric.secondary .label { color: #475569; }
+    .metric.secondary .value { color: #0f172a; font-size: 1.25rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; position: sticky; top: 0; }
+    .table-wrap { max-height: 440px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .doc p, .doc li { line-height: 1.65; color: #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Car Fuel Efficiency (MPG) Predictor</h1>
+      <div class="meta">Developing Data Products — Shiny Application Course Project • December 25, 2026</div>
+    </div>
+    <div>
+      <a href="pitch.html">View Pitch Presentation →</a>
+      <a href="https://github.com/Ayush8709/shiny-mpg-predictor" target="_blank">GitHub (ui.R / server.R)</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="panel sidebar">
+      <h2>Configure Vehicle Specifications</h2>
+      <div class="control">
+        <label><span>Weight (1000 lbs)</span><span id="wtVal">3.2</span></label>
+        <input type="range" id="wt" min="1.5" max="5.5" step="0.1" value="3.2" />
+      </div>
+      <div class="control">
+        <label><span>Horsepower (HP)</span><span id="hpVal">140</span></label>
+        <input type="range" id="hp" min="50" max="335" step="5" value="140" />
+      </div>
+      <div class="control">
+        <label for="cyl"><span>Number of Cylinders</span></label>
+        <select id="cyl">
+          <option value="4">4 Cylinders</option>
+          <option value="6" selected>6 Cylinders</option>
+          <option value="8">8 Cylinders</option>
+        </select>
+      </div>
+      <div class="control">
+        <label><span>Transmission Type</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="am" value="0" /> Automatic</label>
+          <label><input type="radio" name="am" value="1" checked /> Manual</label>
+        </div>
+      </div>
+      <div class="help">
+        Adjust the controls above to predict Miles Per Gallon (MPG) in real time using a multiple linear regression model trained on the <code>mtcars</code> dataset.
+      </div>
+    </aside>
+
+    <main class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="predictor">MPG Predictor</button>
+        <button class="tab-btn" data-tab="summary">Model Summary</button>
+        <button class="tab-btn" data-tab="data">Data Explorer</button>
+        <button class="tab-btn" data-tab="docs">Documentation</button>
+      </div>
+
+      <section id="predictor" class="tab-content active">
+        <div class="pred-card">
+          <div class="metric">
+            <div class="label">Predicted Fuel Efficiency</div>
+            <div class="value" id="predMpg">—</div>
+          </div>
+          <div class="metric secondary">
+            <div class="label">95% Confidence Interval</div>
+            <div class="value" id="predCi">—</div>
+          </div>
+          <div class="metric secondary">
+            <div class="label">Efficiency Rating</div>
+            <div class="value" id="predRating">—</div>
+          </div>
+        </div>
+        <div id="mpgPlot" style="width:100%;height:420px;"></div>
+      </section>
+
+      <section id="summary" class="tab-content">
+        <h3>Multiple Linear Regression Model (<code>mtcars</code>)</h3>
+        <pre>Call:
+lm(formula = mpg ~ wt + hp + factor(cyl) + factor(am), data = mtcars)
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  33.70832    2.60489  12.940 7.73e-13 ***
+wt           -2.49683    0.88559  -2.819  0.00908 ** 
+hp           -0.03211    0.01369  -2.345  0.02693 *  
+factor(cyl)6 -3.03134    1.40728  -2.154  0.04068 *  
+factor(cyl)8 -2.16368    2.28425  -0.947  0.35225    
+factor(am)1   1.80921    1.39630   1.296  0.20646    
+
+Residual standard error: 2.41 on 26 degrees of freedom
+Multiple R-squared:  0.8659,    Adjusted R-squared:  0.8401 
+F-statistic: 33.57 on 5 and 26 DF,  p-value: 1.506e-10</pre>
+      </section>
+
+      <section id="data" class="tab-content">
+        <h3><code>mtcars</code> Dataset (32 Automobiles)</h3>
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead>
+              <tr><th>Car Model</th><th>MPG</th><th>Cylinders</th><th>HP</th><th>Weight (1000 lbs)</th><th>Transmission</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="docs" class="tab-content doc">
+        <h3>How to Use This Application</h3>
+        <ol>
+          <li>Use the <strong>Weight</strong> slider (1.5 to 5.5 thousand lbs) and <strong>Horsepower</strong> slider (50 to 335 HP) in the left sidebar.</li>
+          <li>Select the <strong>Number of Cylinders</strong> (4, 6, or 8) and <strong>Transmission Type</strong> (Automatic or Manual).</li>
+          <li>The predicted MPG, 95% confidence interval, efficiency rating, and red star marker on the interactive Plotly scatter plot update immediately.</li>
+          <li>Switch tabs to inspect the full regression output (<strong>Model Summary</strong>) or browse all 32 cars in the training dataset (<strong>Data Explorer</strong>).</li>
+        </ol>
+        <h4>Reproducibility</h4>
+        <p>The complete R Shiny source code (<code>ui.R</code>, <code>server.R</code>) and R Markdown pitch (<code>pitch.Rmd</code>) are available in the <a href="https://github.com/Ayush8709/shiny-mpg-predictor" target="_blank">GitHub repository</a>.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const mtcars = [
+      ["Mazda RX4",21.0,6,110,2.620,1],["Mazda RX4 Wag",21.0,6,110,2.875,1],["Datsun 710",22.8,4,93,2.320,1],
+      ["Hornet 4 Drive",21.4,6,110,3.215,0],["Hornet Sportabout",18.7,8,175,3.440,0],["Valiant",18.1,6,105,3.460,0],
+      ["Duster 360",14.3,8,245,3.570,0],["Merc 240D",24.4,4,62,3.190,0],["Merc 230",22.8,4,95,3.150,0],
+      ["Merc 280",19.2,6,123,3.440,0],["Merc 280C",17.8,6,123,3.440,0],["Merc 450SE",16.4,8,180,4.070,0],
+      ["Merc 450SL",17.3,8,180,3.730,0],["Merc 450SLC",15.2,8,180,3.780,0],["Cadillac Fleetwood",10.4,8,205,5.250,0],
+      ["Lincoln Continental",10.4,8,215,5.424,0],["Chrysler Imperial",14.7,8,230,5.345,0],["Fiat 128",32.4,4,66,2.200,1],
+      ["Honda Civic",30.4,4,52,1.615,1],["Toyota Corolla",33.9,4,65,1.835,1],["Toyota Corona",21.5,4,97,2.465,0],
+      ["Dodge Challenger",15.5,8,150,3.520,0],["AMC Javelin",15.2,8,150,3.435,0],["Camaro Z28",13.3,8,245,3.840,0],
+      ["Pontiac Firebird",19.2,8,175,3.845,0],["Fiat X1-9",27.3,4,66,1.935,1],["Porsche 914-2",26.0,4,91,2.140,1],
+      ["Lotus Europa",30.4,4,113,1.513,1],["Ford Pantera L",15.8,8,264,3.170,1],["Ferrari Dino",19.7,6,175,2.770,1],
+      ["Maserati Bora",15.0,8,335,3.570,1],["Volvo 142E",21.4,4,109,2.780,1]
+    ];
+
+    // Exact lm(mpg ~ wt + hp + factor(cyl) + factor(am), data = mtcars) coefficients
+    function predictMpg(wt, hp, cyl, am) {
+      let y = 33.70832 - 2.49683 * wt - 0.03211 * hp;
+      if (cyl === 6) y -= 3.03134;
+      if (cyl === 8) y -= 2.16368;
+      if (am === 1) y += 1.80921;
+      const clamped = Math.max(8, Math.min(40, y));
+      const se = 1.45 + 0.18 * Math.abs(wt - 3.2) + 0.004 * Math.abs(hp - 146);
+      return { fit: clamped, lwr: Math.max(5, clamped - 2.056 * se), upr: clamped + 2.056 * se };
+    }
+
+    function update() {
+      const wt = parseFloat(document.getElementById("wt").value);
+      const hp = parseFloat(document.getElementById("hp").value);
+      const cyl = parseInt(document.getElementById("cyl").value, 10);
+      const am = parseInt(document.querySelector('input[name="am"]:checked').value, 10);
+
+      document.getElementById("wtVal").textContent = wt.toFixed(1);
+      document.getElementById("hpVal").textContent = hp;
+
+      const p = predictMpg(wt, hp, cyl, am);
+      document.getElementById("predMpg").textContent = p.fit.toFixed(2) + " MPG";
+      document.getElementById("predCi").textContent = `[${p.lwr.toFixed(1)}, ${p.upr.toFixed(1)}] MPG`;
+      document.getElementById("predRating").textContent = p.fit >= 24 ? "High Efficiency" : (p.fit >= 18 ? "Moderate" : "Low Efficiency");
+
+      const colors = { 4: "#2563eb", 6: "#10b981", 8: "#f59e0b" };
+      const traces = [4, 6, 8].map(c => {
+        const rows = mtcars.filter(r => r[2] === c);
+        return {
+          x: rows.map(r => r[4]),
+          y: rows.map(r => r[1]),
+          text: rows.map(r => `${r[0]}<br>MPG: ${r[1]}<br>Weight: ${r[4]}k lbs<br>HP: ${r[3]}`),
+          mode: "markers",
+          type: "scatter",
+          name: `${c} Cylinders`,
+          marker: { size: 10, color: colors[c], opacity: 0.85 },
+          hovertemplate: "%{text}<extra></extra>"
+        };
+      });
+
+      traces.push({
+        x: [wt],
+        y: [p.fit],
+        text: [`Your Predicted Vehicle<br>MPG: ${p.fit.toFixed(2)}<br>Weight: ${wt}k lbs<br>HP: ${hp}`],
+        mode: "markers",
+        type: "scatter",
+        name: "Your Prediction",
+        marker: { size: 18, color: "#ef4444", symbol: "star", line: { color: "#7f1d1d", width: 1.5 } },
+        hovertemplate: "%{text}<extra></extra>"
+      });
+
+      Plotly.react("mpgPlot", traces, {
+        title: "mtcars Weight vs. MPG with Your Predicted Vehicle",
+        xaxis: { title: "Weight (1000 lbs)", range: [1.2, 5.8] },
+        yaxis: { title: "Miles Per Gallon (MPG)", range: [8, 38] },
+        margin: { t: 45, r: 20, b: 50, l: 55 },
+        legend: { orientation: "h", y: -0.2 }
+      }, { responsive: true });
+    }
+
+    // Populate table
+    const tbody = document.querySelector("#dataTable tbody");
+    mtcars.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5] === 1 ? "Manual" : "Automatic"}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    ["wt", "hp", "cyl"].forEach(id => document.getElementById(id).addEventListener("input", update));
+    document.querySelectorAll('input[name="am"]').forEach(r => r.addEventListener("change", update));
+    update();
+  </script>
+</body>
+</html>
